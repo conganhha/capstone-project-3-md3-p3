@@ -1,0 +1,6 @@
+S3 transaction.created/date=2024-01-01/p=0/347-596.jsonl {"run": "test1798215664", "event_id": "ps-000000002", "event_type": "transaction.created", "event_time": "2024-01-01T00:00:01+00:00", "producer_time": "2026-12-25T16:21:05.974698+00:00", "schema_version": 1, "payload": {"step": 1, "kind": "PAYMENT", "src": "C1666544295", "dst": "M2044282225", "amount": 186428, "before": 2124900, "after": 1938472}, "label": 0, "source": {"step": "1", "type": "PAYMENT", "amount": "1864.28", "nameOrig": "C1666544295", "oldbalanceOrg": "21249.0", "newbalanceOrig": "19384.72", "nameDest": "M2044282225", "oldbalanceDest": "0.0", "newbalanceDest": "0.0", "isFraud": "0", "isFlaggedFraud": "0"}}
+raw physical 1000 unique offsets 1000 DLQ 10 alerts 520 SQLite 990 ClickHouse FINAL 990 amount cents 11715450617
+ClickHouse rows before FINAL at audit time 990 extra 0
+60 seconds: 17 windows matched
+300 seconds: 4 windows matched
+PASS

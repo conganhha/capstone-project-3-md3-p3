@@ -1,0 +1,104 @@
+<!doctype html><meta charset="utf-8"><title>P3 · Giám sát giao dịch thanh toán</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#eee;color:#18334a;font:11.5pt/1.52 Arial}section{position:relative;margin:auto;width:210mm;height:296mm;background:white;padding:18mm;break-after:page}section:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;font:bold 10pt Arial;letter-spacing:1px;color:#077567;border-bottom:1px solid #b8d6d3;padding-bottom:12px}footer{position:absolute;bottom:13mm;left:18mm;right:18mm;border:0;border-top:1px solid #b8d6d3;padding-top:11px}h1{font-size:25pt;line-height:1.15;margin:25px 0 20px;letter-spacing:-1px}h2{font-size:15pt;margin:23px 0 6px}p{margin:7px 0 12px}table{width:100%;border-collapse:collapse;font-size:11pt}td,th{padding:9px;border-bottom:1px solid #dce6ec;text-align:left}th,aside{background:#e6f4f2;color:#095d57}aside{padding:16px 20px;margin:20px 0;border-left:4px solid #118e80}img{width:100%;display:block;border-radius:8px}small{display:block;color:#496979;margin:9px 0 16px}pre{background:#16324b;color:white;padding:16px;font:10pt/1.55 Menlo;white-space:pre-wrap;border-radius:7px}a{color:#087367}.flow{text-align:center;background:#f0f6f8;padding:16px;border-radius:10px}.flow b{display:block;background:#163752;color:white;padding:10px;border-radius:6px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pair div{background:white;padding:12px;line-height:1.8}.pair b{background:#08796e}
+section:nth-of-type(n+6){font-size:11pt;line-height:1.42}section:nth-of-type(n+6) td{padding:6px}section:nth-of-type(n+6) h2{margin-top:16px}</style>
+<section>
+<h1 style="font-size:34pt;margin-top:50px">Giám sát giao dịch<br>thanh toán</h1>
+<p style="font-size:15pt">Phát lại PaySim qua Kafka và kiểm tra khả năng khôi phục khi dừng dịch vụ xử lý thời gian thực.</p>
+<aside><strong>1.000 sự kiện đầu vào · 990 hợp lệ · 10 lỗi có chủ đích</strong><br>Đối chiếu từng mã giao dịch và số tiền cho kết quả trùng khớp giữa dữ liệu nguồn, SQLite và ClickHouse trên 990 bản ghi hợp lệ.</aside>
+<h2>Câu hỏi kiểm thử</h2>
+<p>Khi dừng nhóm hot trong lúc Kafka vẫn nhận giao dịch, nhóm history có tiếp tục lưu dữ liệu không? Sau khi hot chạy lại, số giao dịch và tổng tiền từng cửa sổ có khớp không?</p>
+<p>Dashboard nghiệp vụ đọc SQLite. Grafana theo dõi cả hai nhóm. Bản gốc trên S3 dùng để kiểm tra từng giao dịch, kể cả dòng thiếu amount.</p>
+<h2>Phạm vi thử nghiệm</h2>
+<table><tr><td>Nguồn</td><td>PaySim, 10.000 dòng đầu được chuẩn bị trên máy</td></tr><tr><td>Lượt đánh giá</td><td>test1798100909 · 1.000 dòng đầu, cùng step 1</td></tr><tr><td>Tốc độ</td><td>40 sự kiện/giây trong khoảng 25 giây</td></tr><tr><td>Kiểm thử</td><td>Thiếu trường bắt buộc và dừng consumer realtime</td></tr></table>
+<p>Mẫu chỉ gồm một step của dữ liệu mô phỏng. Cảnh báo không chặn giao dịch.</p>
+</section>
+<section>
+<h1>Kiến trúc và luồng dữ liệu</h1>
+<div class="flow"><b>PaySim CSV → Python replay → JSON UTF-8</b>↓ nameOrig làm khóa phân vùng
+<b>Kafka · transaction-events · 3 partition</b>
+<div class="pair"><div>↓ Nhóm hot<b>Kiểm tra và tính cảnh báo</b>↓ SQLite · tx, windows, errors<br>↓ API /api → Dashboard<br><strong>Kafka đầu ra</strong><br>risk-alerts · dead-letter-events</div><div>↓ Nhóm history<b>Lưu bản gốc theo lô</b>↓ SeaweedFS · S3 / paysim<br>↓ Đọc lại JSONL hợp lệ<br>↓ ClickHouse · payments<br>↓ SQL lịch sử và đối chiếu</div></div>
+<b>Offset Kafka + SQLite → /metrics → Prometheus → Grafana</b></div>
+<small>Hình 1. Hai nhóm đọc cùng topic, mỗi nhóm quản lý vị trí đọc riêng.</small>
+<h2>Vì sao chọn tài khoản nguồn?</h2>
+<p>Với số partition cố định, giao dịch cùng nameOrig đi vào cùng partition. Kafka giữ thứ tự ghi trong partition đó. Giữa các tài khoản thuộc partition khác nhau, consumer có thể nhận theo thứ tự khác CSV. Do đó, cửa sổ được xác định bằng event_time của từng giao dịch.</p>
+<h2>Dữ liệu lưu ở đâu?</h2>
+<p>Consumer hot duy trì bộ đếm và tổng tiền trong SQLite. Consumer history ghi sự kiện gốc kèm partition và offset, sau đó đọc lại từ S3 để nạp ClickHouse. Ví dụ trong tệp .audit của lượt gốc</p>
+<pre>transaction.created/date=2024-01-01/p=0/103-110.jsonl</pre>
+<p>Các bản ghi lỗi nằm trong date=invalid. Tệp .audit lưu một sự kiện mẫu và kết quả kiểm tra, cho phép truy ngược về dòng CSV.</p>
+</section>
+<section>
+<h1>Từ một dòng CSV đến một sự kiện</h1>
+<p>Nguồn dữ liệu của Edgar Lopez-Rojas trên Kaggle, <a href="https://www.kaggle.com/datasets/ealaxi/paysim1">Synthetic Financial Datasets For Fraud Detection</a>. Các trích đoạn, số tiền đã quy đổi và dữ liệu tổng hợp từ PaySim được chia sẻ theo <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Simulator đọc tuần tự, kiểm tra step không giảm và tạo mã theo vị trí dòng. Mã ổn định nếu giữ nguyên thứ tự CSV. Trường run tách các lần thí nghiệm.</p>
+<pre>event_id       ps-000000001
+event_type     transaction.created     schema_version  1
+event_time     2024-01-01T00:00:00+00:00
+payload        PAYMENT · C1231006815 → M1979787155
+amount         983964  (= 9.839,64 đơn vị PaySim)</pre>
+<small>Trích trường của dòng đầu. Mỗi JSON còn có producer_time khi phát, số dư, nhãn đối chiếu và dòng nguồn.</small>
+<h2>Hai loại thời gian</h2>
+<p>Quy ước step 1 bắt đầu lúc 00:00 UTC ngày 01/01/2024. Mỗi step tiếp theo tăng một giờ. Trong cùng step, mỗi dòng tăng một giây, tối đa giây 3.599. Đây là thời gian giả lập. Nếu có hơn 3.600 dòng trong một step, phần dư sẽ dồn vào giây cuối, làm lệch phân bố theo phút.</p>
+<p>producer_time ghi giờ gửi thực tế. Thay đổi tốc độ phát từ 1 lên 10 hay 50 sự kiện/giây làm thay đổi tải hệ thống, còn mốc cửa sổ giữ nguyên.</p>
+<h2>Cửa sổ 1 phút và 5 phút</h2>
+<p>Với độ rộng W bằng 60 hoặc 300 giây, đầu cửa sổ bằng phần nguyên của t/W nhân W. Khoảng tính gồm đầu và loại điểm cuối. Giao dịch lúc 00:01:00 thuộc phút thứ hai.</p>
+<aside>Mỗi khóa (run, W, đầu cửa sổ) lưu số lượng và tổng tiền theo đơn vị nhỏ nhất. Chỉ khi chèn được ID mới vào tx, SQLite mới cộng thêm vào cả hai cửa sổ trong cùng giao dịch cơ sở dữ liệu.</aside>
+<p>Giao dịch đến muộn cập nhật lại đúng cửa sổ cũ. Bản thực hành chưa tự động xóa trạng thái lịch sử trên SQLite.</p>
+</section>
+<section>
+<h1>Đọc dashboard nghiệp vụ</h1>
+<img src="evidence/business.png">
+<small>Hình 2. Lượt test1798100909 sau khôi phục. Các thẻ tổng hợp toàn lượt, bảng tài khoản chỉ xét cửa sổ mới nhất.</small>
+<h2>Giải thích biểu đồ</h2>
+<p>16 phút đầy đủ chứa 960 dòng nguồn. Phút cuối còn 40 dòng, trong đó dòng 1.000 bị loại. Vì vậy cột cuối còn 39 giao dịch. </p>
+<p>PAYMENT chiếm 433/990 giao dịch, khoảng 43,7%. TRANSFER chỉ có 98 giao dịch nhưng mang tổng giá trị lớn nhất, hơn 50,23 triệu đơn vị PaySim.</p>
+<h2>Cách kiểm tra trên máy</h2>
+<p>Mở localhost:18501, chọn lần chạy rồi chuyển từ 1 phút sang 5 phút. Di chuột lên cột để xem số lượng và tổng tiền. Cửa sổ mới nhất có thể còn đang nhận dữ liệu trong lúc phát.</p>
+</section>
+<section>
+<h1>Quy tắc rủi ro và nhãn đối chiếu</h1>
+<p>Hàm rules chỉ nhận payload nghiệp vụ. isFraud và isFlaggedFraud không tham gia quyết định. Sau khi có danh sách cảnh báo, truy vấn lịch sử mới đếm số cảnh báo trùng với isFraud.</p>
+<table><tr><th>Quy tắc</th><th>Điều kiện trên giao dịch</th><th>Lượt</th><th>Trùng nhãn</th></tr>
+<tr><td>OVER</td><td>Chi ra lớn hơn số dư đầu kỳ, trừ CASH_IN</td><td>436</td><td>1</td></tr>
+<tr><td>DRAIN</td><td>TRANSFER hoặc CASH_OUT từ số dư dương về 0</td><td>68</td><td>8</td></tr>
+<tr><td>LARGE</td><td>Giá trị từ 1.000.000 đơn vị PaySim</td><td>16</td><td>2</td></tr></table>
+<h2>Vì sao 520 lượt chỉ tương ứng 444 giao dịch?</h2>
+<p>Một lần chuyển tiền có thể đồng thời đạt ngưỡng giá trị lớn và rút hết số dư. Topic risk-alerts chứa một thông điệp cho mỗi cặp giao dịch và quy tắc. Khi tính tỷ lệ phát hiện, mỗi giao dịch chỉ được tính một lần.</p>
+<aside>Trong 990 giao dịch hợp lệ, cả 9 giao dịch có nhãn gian lận đều bị cảnh báo. Có 435 giao dịch bị cảnh báo dù nhãn bằng 0. Độ chính xác trong nhóm cảnh báo chỉ đạt 9/444 ≈ 2,03%.</aside>
+<h2>Hạn chế của OVER</h2>
+<p>OVER tạo ra 436 lượt nhưng chỉ 1 lượt có nhãn dương. Ví dụ, khi số dư đầu kỳ bằng 0, mọi khoản chi dương đều thỏa điều kiện. Cần xem riêng nhóm số dư 0 trước khi dùng quy tắc này để ưu tiên xử lý.</p>
+<p>Chưa kiểm tra độ chính xác trên các step tiếp theo.</p>
+<pre>SELECT arrayJoin(alerts) AS rule, count(), sum(fraud)
+FROM payments FINAL WHERE run='test1798100909'
+GROUP BY rule;</pre>
+</section>
+<section>
+<h1>Thử lỗi và quan sát khôi phục</h1>
+<img src="evidence/grafana.png">
+<small>Hình 3. Grafana theo giờ máy, log dùng UTC. Đường vàng biểu diễn lag nhóm hot. Nhóm history tiếp tục đọc trong thời gian hot dừng.</small>
+<table><tr><th>Mốc UTC</th><th>Quan sát</th><th>Lag hot</th></tr>
+<tr><td>08:28:29</td><td>Trước khi phát</td><td>0</td></tr>
+<tr><td>08:28:43</td><td>Đã dừng hot, producer vẫn gửi</td><td>312</td></tr>
+<tr><td>08:28:55–08:29:22</td><td>Producer hoàn tất, chờ xử lý phần tồn</td><td>776 còn lại</td></tr>
+<tr><td>08:29:23</td><td>Kiểm tra sau khi xử lý bù</td><td>0</td></tr></table>
+<h2>Vì sao dịch vụ đã chạy mà vẫn còn tồn đọng?</h2>
+<p>Log ghi hot khởi động lại lúc 08:28:47, nhưng các lô xử lý bù xuất hiện lúc 08:29:22. Bốn lô cuối có 250 + 250 + 250 + 26 = 776 dòng, gồm cả lỗi. Đây là số tính từ consumers.log.</p>
+<p>Lag là tổng chênh lệch giữa offset cuối và offset đã commit. Tốc độ tính trên 5 giây. Ảnh gồm cả 23 dòng hợp lệ và 2 lỗi trước đó.</p><p>Lượt test1798215664 bổ sung tuổi dữ liệu tính từ producer_time mới nhất đã ghi hợp lệ. Số đo nằm trong tệp .metrics.json, chưa có trên ảnh này.</p>
+</section>
+<section>
+<h1>Đối chiếu sau sự cố</h1>
+<p>Trong mỗi 100 dòng, simulator bỏ trường amount của dòng cuối. Consumer ghi nguyên nhân, partition và offset vào dead-letter-events, rồi tiếp tục các dòng hợp lệ. Kiểm tra trực tiếp trên cùng run cho kết quả sau.</p>
+<table><tr><th>Điểm kiểm tra</th><th>Kết quả thực đo</th></tr>
+<tr><td>Producer</td><td>1.000 gửi thành công · 0 thất bại · 40/s</td></tr>
+<tr><td>S3</td><td>1.000 dòng vật lý · 1.000 cặp partition/offset</td></tr>
+<tr><td>Kafka đầu ra</td><td>10 bản ghi lỗi · 520 cảnh báo riêng biệt</td></tr>
+<tr><td>SQLite và ClickHouse FINAL</td><td>Mỗi bên 990 ID · tổng 117.154.506,17</td></tr>
+<tr><td>Cửa sổ</td><td>Khớp 17/17 cửa sổ 1 phút và 4/4 cửa sổ 5 phút</td></tr></table>
+<h2>Kiểm tra tổng tiền theo cửa sổ 5 phút</h2>
+<table><tr><th>Bắt đầu UTC</th><th>Số giao dịch</th><th>Tổng giá trị</th></tr>
+<tr><td>00:00</td><td>297</td><td>28.688.364,57</td></tr><tr><td>00:05</td><td>297</td><td>45.576.617,24</td></tr><tr><td>00:10</td><td>297</td><td>37.329.264,81</td></tr><tr><td>00:15</td><td>99</td><td>5.560.259,55</td></tr></table>
+<h2>Khả năng xử lý trùng</h2>
+<p>Mỗi nhóm commit offset thủ công sau khi ghi thành công. Nếu bị dừng trước commit, một lô có thể được giao lại. SQLite chặn trùng theo (run, eid). ClickHouse dùng ReplacingMergeTree và truy vấn FINAL để hợp nhất theo cùng khóa.</p>
+<p>Kafka đầu ra và SQLite không dùng chung giao dịch nguyên tử. Nếu sự cố xảy ra sau khi gửi cảnh báo nhưng trước khi lưu SQLite, cần loại trùng bằng ID cảnh báo. Khi lô S3 đổi ranh giới, cần đối chiếu theo partition và offset. Hệ thống dùng at-least-once và một broker nên chưa chịu được mất ổ đĩa.</p>
+<small>Minh chứng đi kèm trong evidence/. Sáu truy vấn nằm trong reports.sql. Thao tác tái lập và kịch bản demo trực tiếp nằm trong README.md.</small>
+</section>
+<script>document.querySelectorAll('section').forEach((s,i)=>{s.insertAdjacentHTML('afterbegin','<header>BK FINTECH　 /　 DATA ENGINEER <span>MODULE 3　 ·　 P3</span></header>');s.insertAdjacentHTML('beforeend','<footer>PaySim　 /　 BÁO CÁO KỸ THUẬT <span>0'+(i+1)+'　/　07</span></footer>')})</script>

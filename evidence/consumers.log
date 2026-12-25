@@ -1,0 +1,69 @@
+hot-1  | 2026-12-24T08:26:56.074226+00:00 starting hot
+hot-1  | %4|1798100816.086|GETPID|rdkafka#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker kafka:9092/1: Broker: Coordinator load in progress: retrying
+hot-1  | 2026-12-24T08:26:58.688173+00:00 DLQ 0:3 'amount'
+hot-1  | 2026-12-24T08:26:58.688287+00:00 DLQ 0:6 'amount'
+hot-1  | 2026-12-24T08:26:59.128835+00:00 hot valid 23 invalid 2
+hot-1  | 2026-12-24T08:28:31.021459+00:00 hot valid 10 invalid 0
+hot-1  | 2026-12-24T08:28:31.684123+00:00 hot valid 26 invalid 0
+hot-1  | 2026-12-24T08:28:32.404260+00:00 hot valid 26 invalid 0
+hot-1  | 2026-12-24T08:28:33.067168+00:00 hot valid 29 invalid 0
+hot-1  | 2026-12-24T08:28:33.719626+00:00 DLQ 0:36 'amount'
+hot-1  | 2026-12-24T08:28:33.727199+00:00 hot valid 26 invalid 1
+hot-1  | 2026-12-24T08:28:34.395801+00:00 hot valid 26 invalid 0
+hot-1  | 2026-12-24T08:28:35.061526+00:00 hot valid 27 invalid 0
+hot-1  | 2026-12-24T08:28:35.725588+00:00 hot valid 26 invalid 0
+hot-1  | 2026-12-24T08:28:36.377265+00:00 DLQ 2:80 'amount'
+hot-1  | 2026-12-24T08:28:36.386690+00:00 hot valid 26 invalid 1
+hot-1  | 2026-12-24T08:28:47.045995+00:00 starting hot
+hot-1  | 2026-12-24T08:29:21.521731+00:00 DLQ 0:149 'amount'
+hot-1  | 2026-12-24T08:29:21.521834+00:00 DLQ 0:207 'amount'
+hot-1  | 2026-12-24T08:29:22.091075+00:00 hot valid 248 invalid 2
+hot-1  | 2026-12-24T08:29:22.114180+00:00 DLQ 1:91 'amount'
+hot-1  | 2026-12-24T08:29:22.114220+00:00 DLQ 1:153 'amount'
+hot-1  | 2026-12-24T08:29:22.114237+00:00 DLQ 1:275 'amount'
+hot-1  | 2026-12-24T08:29:22.121713+00:00 hot valid 247 invalid 3
+hot-1  | 2026-12-24T08:29:22.125669+00:00 DLQ 1:307 'amount'
+hot-1  | 2026-12-24T08:29:22.125689+00:00 DLQ 2:261 'amount'
+hot-1  | 2026-12-24T08:29:22.125697+00:00 DLQ 2:300 'amount'
+hot-1  | 2026-12-24T08:29:22.130696+00:00 hot valid 247 invalid 3
+hot-1  | 2026-12-24T08:29:22.804129+00:00 hot valid 26 invalid 0
+history-1  | 2026-12-24T08:26:56.078538+00:00 starting history
+history-1  | 2026-12-24T08:26:58.418503+00:00 history valid 2 invalid 0
+history-1  | 2026-12-24T08:26:59.136088+00:00 history valid 21 invalid 2
+history-1  | 2026-12-24T08:28:31.084526+00:00 history valid 9 invalid 0
+history-1  | 2026-12-24T08:28:31.771113+00:00 history valid 29 invalid 0
+history-1  | 2026-12-24T08:28:32.587387+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:33.308589+00:00 history valid 33 invalid 0
+history-1  | 2026-12-24T08:28:34.000406+00:00 history valid 28 invalid 1
+history-1  | 2026-12-24T08:28:34.688045+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:35.384997+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:36.107136+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:36.968214+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:37.665199+00:00 history valid 35 invalid 0
+history-1  | 2026-12-24T08:28:38.347794+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:39.023167+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:39.761246+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:40.441502+00:00 history valid 30 invalid 0
+history-1  | 2026-12-24T08:28:41.141895+00:00 history valid 26 invalid 1
+history-1  | 2026-12-24T08:28:41.836410+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:42.515002+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:43.215517+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:43.888688+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:44.573852+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:45.276967+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:45.959513+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:46.669236+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:47.358509+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:48.053546+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:48.761683+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:49.448633+00:00 history valid 29 invalid 0
+history-1  | 2026-12-24T08:28:50.142089+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:50.850620+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:51.531930+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:52.220864+00:00 history valid 28 invalid 0
+history-1  | 2026-12-24T08:28:52.915617+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:53.604945+00:00 history valid 27 invalid 1
+history-1  | 2026-12-24T08:28:54.306752+00:00 history valid 27 invalid 0
+history-1  | 2026-12-24T08:28:54.975670+00:00 history valid 29 invalid 0
+history-1  | 2026-12-24T08:28:55.665986+00:00 history valid 26 invalid 0
+history-1  | 2026-12-24T08:28:56.368787+00:00 history valid 5 invalid 1

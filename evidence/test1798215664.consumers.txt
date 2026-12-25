@@ -1,0 +1,31 @@
+hot-1  | 2026-12-25T16:21:04.351825+00:00 starting hot
+hot-1  | 2026-12-25T16:21:23.651249+00:00 starting hot
+hot-1  | 2026-12-25T16:22:09.511216+00:00 DLQ 0:374 'amount'
+hot-1  | 2026-12-25T16:22:09.511343+00:00 DLQ 0:487 'amount'
+hot-1  | 2026-12-25T16:22:09.511354+00:00 DLQ 0:545 'amount'
+hot-1  | 2026-12-25T16:22:09.815783+00:00 hot valid 247 invalid 3
+hot-1  | 2026-12-25T16:22:09.848800+00:00 DLQ 1:394 'amount'
+hot-1  | 2026-12-25T16:22:09.848864+00:00 DLQ 1:456 'amount'
+hot-1  | 2026-12-25T16:22:09.860789+00:00 hot valid 248 invalid 2
+hot-1  | 2026-12-25T16:22:09.868691+00:00 DLQ 1:578 'amount'
+hot-1  | 2026-12-25T16:22:09.868762+00:00 DLQ 1:610 'amount'
+hot-1  | 2026-12-25T16:22:09.868779+00:00 DLQ 2:439 'amount'
+hot-1  | 2026-12-25T16:22:09.882034+00:00 hot valid 247 invalid 3
+hot-1  | 2026-12-25T16:22:09.899982+00:00 DLQ 2:620 'amount'
+hot-1  | 2026-12-25T16:22:09.900084+00:00 DLQ 2:659 'amount'
+hot-1  | 2026-12-25T16:22:09.911420+00:00 hot valid 248 invalid 2
+history-1  | 2026-12-25T16:21:04.444338+00:00 starting history
+history-1  | 2026-12-25T16:21:24.628716+00:00 history valid 249 invalid 1
+history-1  | 2026-12-25T16:21:25.299236+00:00 history valid 25 invalid 1
+history-1  | 2026-12-25T16:21:25.974168+00:00 history valid 13 invalid 1
+history-1  | 2026-12-25T16:21:26.652196+00:00 history valid 8 invalid 0
+history-1  | 2026-12-25T16:21:27.313173+00:00 history valid 10 invalid 0
+history-1  | 2026-12-25T16:21:27.983679+00:00 history valid 13 invalid 0
+history-1  | 2026-12-25T16:21:28.650913+00:00 history valid 12 invalid 0
+history-1  | 2026-12-25T16:21:29.322385+00:00 history valid 6 invalid 0
+history-1  | 2026-12-25T16:21:30.011469+00:00 history valid 12 invalid 0
+history-1  | 2026-12-25T16:21:30.686902+00:00 history valid 6 invalid 0
+history-1  | 2026-12-25T16:21:31.369664+00:00 history valid 2 invalid 0
+history-1  | 2026-12-25T16:22:09.854736+00:00 history valid 247 invalid 3
+history-1  | 2026-12-25T16:22:09.924508+00:00 history valid 248 invalid 2
+history-1  | 2026-12-25T16:22:10.611963+00:00 history valid 139 invalid 2

@@ -1,0 +1,173 @@
+{
+  "title": "P3 \u00b7 V\u1eadn h\u00e0nh thanh to\u00e1n",
+  "uid": "paysim",
+  "schemaVersion": 39,
+  "refresh": "2s",
+  "time": {
+    "from": "now-2m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "T\u1ed3n \u0111\u1ecdng Kafka \u00b7 s\u1ef1 ki\u1ec7n",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "expr": "p3_lag",
+          "refId": "A",
+          "legendFormat": "{{group}}"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "fillOpacity": 16,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "T\u1ed1c \u0111\u1ed9 x\u1eed l\u00fd \u00b7 giao d\u1ecbch h\u1ee3p l\u1ec7/gi\u00e2y",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "expr": "rate(p3_valid_total[5s])",
+          "refId": "A",
+          "legendFormat": "To\u00e0n h\u1ec7 th\u1ed1ng"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "fillOpacity": 16,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Giao d\u1ecbch \u0111\u00e3 ghi v\u00e0o SQLite",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "expr": "p3_valid_total",
+          "refId": "A",
+          "legendFormat": "To\u00e0n h\u1ec7 th\u1ed1ng"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "fillOpacity": 16,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "S\u1ef1 ki\u1ec7n b\u1ecb lo\u1ea1i \u00b7 DLQ",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "expr": "p3_errors_total",
+          "refId": "A",
+          "legendFormat": "To\u00e0n h\u1ec7 th\u1ed1ng"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "fillOpacity": 16,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Tu\u1ed5i d\u1eef li\u1ec7u h\u1ee3p l\u1ec7 m\u1edbi nh\u1ea5t \u00b7 hot",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "expr": "p3_freshness_seconds",
+          "refId": "A",
+          "legendFormat": "T\u1eeb l\u00fac ph\u00e1t"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "custom": {
+            "fillOpacity": 16,
+            "lineWidth": 2
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

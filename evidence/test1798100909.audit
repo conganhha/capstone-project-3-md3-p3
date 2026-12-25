@@ -1,0 +1,5 @@
+S3 transaction.created/date=2024-01-01/p=0/103-110.jsonl {"run": "test1798100909", "event_id": "ps-000000275", "event_type": "transaction.created", "event_time": "2024-01-01T00:04:34+00:00", "producer_time": "2026-12-24T08:28:37.623839+00:00", "schema_version": 1, "payload": {"step": 1, "kind": "TRANSFER", "src": "C973936431", "dst": "C1335050193", "amount": 15788307, "before": 4654700, "after": 0}, "label": 0, "source": {"step": "1", "type": "TRANSFER", "amount": "157883.07", "nameOrig": "C973936431", "oldbalanceOrg": "46547.0", "newbalanceOrig": "0.0", "nameDest": "C1335050193", "oldbalanceDest": "72793.0", "newbalanceDest": "353532.56", "isFraud": "0", "isFlaggedFraud": "0"}}
+raw physical 1000 unique offsets 1000 DLQ 10 alerts 520 SQLite 990 ClickHouse FINAL 990 amount cents 11715450617
+60 seconds: 17 windows matched
+300 seconds: 4 windows matched
+PASS

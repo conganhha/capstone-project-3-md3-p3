@@ -1,0 +1,9 @@
+.env
+__pycache__/
+data/*.csv
+.DS_Store
+
+!data/example.csv
+.env.*
+!.env.example
+.ruff_cache/

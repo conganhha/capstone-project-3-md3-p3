@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaySim · Giám sát thanh toán</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1250px;padding:4vw 3vw;background:#eef3f6;color:#163351;font:15px system-ui}header,nav,section,.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.line{justify-content:space-between}h1{font-size:32px;letter-spacing:-1px;margin:8px 0}b{color:#027d73;letter-spacing:2px;font-size:12px}select,a{background:white;color:#174360;border:1px solid #ccdbe2;padding:10px;border-radius:8px;text-decoration:none}section{align-items:stretch;margin-top:16px}article{background:white;border:1px solid #dce6ed;border-radius:15px;padding:22px;flex:1;min-width:195px}article:first-child.big{flex:1.6;min-width:min(420px,100%)}h3{margin:0 0 20px;font-size:17px}strong{display:block;margin-top:8px;font-size:clamp(22px,2vw,32px);letter-spacing:-1px}small,p{color:#567087}p{margin:6px 0 22px}.chart{height:190px;display:flex;align-items:end;gap:3px;border-bottom:1px solid #ccdbe2;background:repeating-linear-gradient(0deg,#edf2f6 0 1px,transparent 1px 25%)}i{display:block;background:#10988a;border-radius:4px 4px 0 0;flex:1;max-width:50px}i:hover,i:last-child{background:#224f84}.line{margin:11px 0 6px;font-size:14px}em{display:block;background:#5584c0;border-radius:6px;height:7px}#cards article:first-child{background:#143451;color:white}#cards article:last-child strong{color:#bd5729}
+</style>
+<header><div><b>PAY SIM　/　P3</b><h1>Giám sát thanh toán</h1></div><nav><select id="runs" aria-label="Lần chạy"></select><select id="widths"><option value="60">1 phút</option><option value="300">5 phút</option></select><a href="http://localhost:13000/d/paysim" target="_blank">Grafana ↗</a></nav></header>
+<p id="statusline">Đang chờ giao dịch hợp lệ đầu tiên…</p><section id="cards"></section><section><article class="big"><h3>Giao dịch theo cửa sổ</h3><div class="chart" id="chart"></div><div id="axis" class="line"></div><small id="last"></small></article><article><h3>Cơ cấu giao dịch · cả lần chạy</h3><div id="kinds"></div></article></section>
+<section><article><h3>Top tài khoản nguồn · cửa sổ mới nhất</h3><div id="accounts"></div></article><article><h3>Cảnh báo · mới nhất / cả lần chạy</h3><div id="alerts"></div><p>Một giao dịch có thể kích hoạt nhiều quy tắc.</p></article></section>
+<script>
+const fmt=n=>n.toLocaleString('vi-VN'), clock=t=>new Date(t*1000).toISOString().slice(11,16),line=(a,b)=>'<div class="line"><span>'+a+'</span>'+b+'</div>',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;')
+async function refresh(){
+let d=await (await fetch('/api?w='+widths.value+'&run='+runs.value)).json();if(!d.run)return
+if([...runs.options].map(o=>o.value).join()!=d.runs.join()){runs.replaceChildren(...d.runs.map(r=>new Option(r,r)));runs.value=d.run}
+let [n,s,a]=d.totals, v=d.series, max=Math.max(...v.map(r=>r[1])), [t,c,m]=v.at(-1)
+statusline.textContent='Thời gian mô phỏng UTC · '+new Date(t*1000).toISOString().slice(0,10)+'　/　Tổng theo lần chạy · cập nhật mỗi giây'
+cards.innerHTML=['Giao dịch hợp lệ','Tổng giá trị PaySim','Lượt cảnh báo','Sự kiện lỗi'].map((x,i)=>'<article>'+x+'<strong>'+fmt([n,s/100,a,d.errors][i])+'</strong></article>').join('')
+chart.innerHTML=v.map(([t,c,m])=>'<i title="'+clock(t)+' · '+c+' GD · '+fmt(m/100)+'" style="height:'+100*c/max+'%"></i>').join('')
+axis.innerHTML='<span>'+clock(v[0][0])+'</span>Đỉnh '+max+' GD<span>'+clock(t)+'</span>'
+last.textContent='Cửa sổ từ '+clock(t)+' có '+c+' giao dịch · Tổng '+fmt(m/100)+' · Hiển thị tối đa 40 cửa sổ có dữ liệu'
+kinds.innerHTML=d.kinds.map(([k,c])=>line(k,c+' · '+(100*c/n).toFixed(1)+'%')+'<em style="width:'+100*c/n+'%"></em>').join('')
+accounts.innerHTML=d.top.map(([k,c])=>line(esc(k),fmt(c/100))).join('')
+alerts.innerHTML=d.alerts.map(([k,c,l])=>line({DRAIN:'Rút hoặc chuyển hết số dư',OVER:'Vượt số dư đầu kỳ',LARGE:'Giá trị từ 1 triệu'}[k],l+' / '+c)).join('')||'Chưa có cảnh báo'
+}
+runs.onchange=widths.onchange=refresh;refresh();setInterval(refresh,1000)
+</script></html>
